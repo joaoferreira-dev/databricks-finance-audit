@@ -55,7 +55,8 @@ databricks bundle run auditoria_financeira_pipeline -t dev
 
 ## CI/CD com GitHub Actions
 - Workflow: `.github/workflows/databricks-bundle.yml`
-- Pull request na main: `bundle validate`. Push na main: validate + `bundle deploy -t dev`. Execução manual (workflow_dispatch): deploy + execução do Job (opcional).
+- **Fluxo obrigatório de PR (veja [`AGENTS.md`](AGENTS.md)):** toda alteração vai em uma branch dedicada → abre Pull Request contra `main` → check `validate` (`databricks bundle validate -t dev`) precisa ficar verde → após revisão e aprovação do mantenedor, o merge na `main` dispara automaticamente `validate` + `deploy` (`bundle deploy -t dev`).
+- Execução manual (`workflow_dispatch`): deploy + execução do Job `auditoria_financeira_pipeline` (opcional).
 - Secrets necessários no repositório: `DATABRICKS_HOST` e `DATABRICKS_TOKEN` (PAT).
 - Gratuito: repositório público (GitHub Actions ilimitado) + Databricks Free Edition (serverless).
 
