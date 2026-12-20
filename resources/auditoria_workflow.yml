@@ -1,0 +1,47 @@
+resources:
+  jobs:
+    auditoria_financeira_pipeline:
+      name: "[${bundle.target}] Auditor e Classificador Financeiro (Medallion + AI)"
+      description: "Pipeline incremental Bronze (Auto Loader) -> Silver (DQ + MERGE) -> Gold (Mosaic AI Functions)"
+
+      parameters:
+        - name: catalog
+          default: "${var.catalog}"
+        - name: ai_endpoint
+          default: "${var.ai_endpoint}"
+
+      # Usa Serverless Compute por padrão. Para usar Job Cluster clássico,
+      # adicione job_clusters e referencie job_cluster_key em cada task.
+      tasks:
+        - task_key: bronze_autoloader
+          notebook_task:
+            notebook_path: ../src/01_bronze/ingestao_autoloader.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+
+        - task_key: silver_limpeza_merge
+          depends_on:
+            - task_key: bronze_autoloader
+          notebook_task:
+            notebook_path: ../src/02_silver/limpeza_e_merge.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+
+        - task_key: gold_enriquecimento_ia
+          depends_on:
+            - task_key: silver_limpeza_merge
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          notebook_task:
+            notebook_path: ../src/03_gold_ai/enriquecimento_ai_functions.sql
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              ai_endpoint: "{{job.parameters.ai_endpoint}}"
+
+        - task_key: gold_resumo_auditoria
+          depends_on:
+            - task_key: gold_enriquecimento_ia
+          notebook_task:
+            notebook_path: ../src/03_gold_ai/agregacao_auditoria.sql
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"

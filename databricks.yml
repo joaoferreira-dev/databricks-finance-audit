@@ -1,0 +1,28 @@
+bundle:
+  name: auditoria-financeira-databricks
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: "Catálogo alvo no Unity Catalog"
+    default: "dev_auditoria_financeira"
+  ai_endpoint:
+    description: "Endpoint Mosaic AI Model Serving para ai_query"
+    default: "databricks-meta-llama-3-3-70b-instruct"
+  warehouse_id:
+    description: "ID do SQL Warehouse para tarefas SQL (preencher se não usar Serverless Notebook)"
+    default: ""
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: "dev_auditoria_financeira"
+
+  prod:
+    mode: production
+    variables:
+      catalog: "prd_auditoria_financeira"

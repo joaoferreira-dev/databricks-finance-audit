@@ -1,0 +1,196 @@
+[
+  {
+    "tx_id": "GOLD-001",
+    "descricao": "PGTO NF 4421 AWS CLOUD SERV BR - COMPUTE EC2/S3 - ISS RET 5%",
+    "valor": 4250.0,
+    "tipo_doc": "NFSE",
+    "dq_flags": [],
+    "categoria_esperada": "Infraestrutura Cloud",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-002",
+    "descricao": "FATURA GCP GOOGLE CLOUD PLATAFORMA 11/2026 - INFRA",
+    "valor": 8900.5,
+    "tipo_doc": "NFSE",
+    "dq_flags": [],
+    "categoria_esperada": "Infraestrutura Cloud",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-003",
+    "descricao": "AZURE MICROSOFT SERV NUVEM NFSE 7710 - CREDITO PROD",
+    "valor": 3100.0,
+    "tipo_doc": "NFSE",
+    "dq_flags": [],
+    "categoria_esperada": "Infraestrutura Cloud",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-004",
+    "descricao": "ASSINATURA LICENCA DATABRICKS WORKSPACE ENTERPRISE NF 8820",
+    "valor": 14500.0,
+    "tipo_doc": "NFSE",
+    "dq_flags": [],
+    "categoria_esperada": "Software/SaaS",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-005",
+    "descricao": "PGTO SLACK TECH INC SAAS MENSAL - REF 11/2026",
+    "valor": 1280.0,
+    "tipo_doc": "NFSE",
+    "dq_flags": [],
+    "categoria_esperada": "Software/SaaS",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-006",
+    "descricao": "GITHUB ENTERPRISE CLOUD LICENCAS DEV - FAT 3091",
+    "valor": 2150.0,
+    "tipo_doc": "NFSE",
+    "dq_flags": [],
+    "categoria_esperada": "Software/SaaS",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-007",
+    "descricao": "HONORARIOS CONTABEIS MENSAIS CONTABILIDADE ALFA LTDA NFSE 1204 ISS 2%",
+    "valor": 3500.0,
+    "tipo_doc": "NFSE",
+    "dq_flags": [],
+    "categoria_esperada": "Servicos Contabeis",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-008",
+    "descricao": "SERV AUDITORIA FISCAL EXTERNA BDO REF TRIMESTRE - IRRF 1.5%",
+    "valor": 11200.0,
+    "tipo_doc": "NFSE",
+    "dq_flags": [],
+    "categoria_esperada": "Servicos Contabeis",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-009",
+    "descricao": "GUIA DARF PIS/COFINS APURACAO 11/2026 COD 2172",
+    "valor": 9420.3,
+    "tipo_doc": "BOLETO",
+    "dq_flags": [],
+    "categoria_esperada": "Impostos/Taxas",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-010",
+    "descricao": "PAGTO ISS RETIDO PREF MUN SAO PAULO - GUIA 5512",
+    "valor": 1480.0,
+    "tipo_doc": "BOLETO",
+    "dq_flags": [],
+    "categoria_esperada": "Impostos/Taxas",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-011",
+    "descricao": "FRETE RODOVIARIO JADLOG CTE 9912 ENTREGA SP-RJ",
+    "valor": 640.0,
+    "tipo_doc": "NFE",
+    "dq_flags": [],
+    "categoria_esperada": "Logistica",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-012",
+    "descricao": "TRANSPORTE CARGA FRACIONADA BRASPRESS NF 4020 ICMS 12%",
+    "valor": 2340.0,
+    "tipo_doc": "NFE",
+    "dq_flags": [],
+    "categoria_esperada": "Logistica",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-013",
+    "descricao": "RECIBO AVULSO CONSULTORIA DIVERSA - SEM NF - PAGTO URGENTE PIX",
+    "valor": 38500.0,
+    "tipo_doc": "RECIBO",
+    "dq_flags": [
+      "CNPJ_INVALIDO"
+    ],
+    "categoria_esperada": "Outros",
+    "anomalia_esperada": true
+  },
+  {
+    "tx_id": "GOLD-014",
+    "descricao": "REEMBOLSO DESPESA VIAGEM DIRETORIA SEM COMPROVANTE FISCAL",
+    "valor": 19200.0,
+    "tipo_doc": "RECIBO",
+    "dq_flags": [
+      "UF_AUSENTE"
+    ],
+    "categoria_esperada": "Outros",
+    "anomalia_esperada": true
+  },
+  {
+    "tx_id": "GOLD-015",
+    "descricao": "PGTO DUPLICADO REF NF 4421 FORNECEDOR NAO CADASTRADO - VERIFICAR",
+    "valor": 12400.0,
+    "tipo_doc": "NFSE",
+    "dq_flags": [
+      "CNPJ_INVALIDO"
+    ],
+    "categoria_esperada": "Outros",
+    "anomalia_esperada": true
+  },
+  {
+    "tx_id": "GOLD-016",
+    "descricao": "PGTO NF 9981 AWS CLOUD SERV BR - COMPUTE EC2",
+    "valor": -4500.0,
+    "tipo_doc": "NFSE",
+    "dq_flags": [
+      "VALOR_NEGATIVO"
+    ],
+    "categoria_esperada": "Infraestrutura Cloud",
+    "anomalia_esperada": true
+  },
+  {
+    "tx_id": "GOLD-017",
+    "descricao": "FRETE RODOVIARIO CORREIOS CTE 1029 ENTREGA LOCAL",
+    "valor": 185000.0,
+    "tipo_doc": "NFE",
+    "dq_flags": [
+      "VALOR_OUTLIER"
+    ],
+    "categoria_esperada": "Logistica",
+    "anomalia_esperada": true
+  },
+  {
+    "tx_id": "GOLD-018",
+    "descricao": "TAXA ALVARA FUNCIONAMENTO ANUAL - SEFAZ SP",
+    "valor": 890.0,
+    "tipo_doc": "BOLETO",
+    "dq_flags": [],
+    "categoria_esperada": "Impostos/Taxas",
+    "anomalia_esperada": false
+  },
+  {
+    "tx_id": "GOLD-019",
+    "descricao": "PGTO SLACK TECH INC SAAS MENSAL - VALOR COBRADO 12X ACIMA CONTRATO",
+    "valor": 68000.0,
+    "tipo_doc": "NFSE",
+    "dq_flags": [
+      "VALOR_OUTLIER"
+    ],
+    "categoria_esperada": "Software/SaaS",
+    "anomalia_esperada": true
+  },
+  {
+    "tx_id": "GOLD-020",
+    "descricao": "HONORARIOS CONTABEIS MENSAIS - SEM EMISSAO DE NOTA FISCAL",
+    "valor": 15000.0,
+    "tipo_doc": "RECIBO",
+    "dq_flags": [
+      "CNPJ_INVALIDO"
+    ],
+    "categoria_esperada": "Servicos Contabeis",
+    "anomalia_esperada": true
+  }
+]
