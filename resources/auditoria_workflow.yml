@@ -9,6 +9,8 @@ resources:
           default: "${var.catalog}"
         - name: ai_endpoint
           default: "${var.ai_endpoint}"
+        - name: csv_delimiter
+          default: ","
 
       # Usa Serverless Compute por padrão. Para usar Job Cluster clássico,
       # adicione job_clusters e referencie job_cluster_key em cada task.
@@ -18,6 +20,7 @@ resources:
             notebook_path: ../src/01_bronze/ingestao_autoloader.py
             base_parameters:
               catalog: "{{job.parameters.catalog}}"
+              csv_delimiter: "{{job.parameters.csv_delimiter}}"
 
         - task_key: silver_limpeza_merge
           depends_on:
