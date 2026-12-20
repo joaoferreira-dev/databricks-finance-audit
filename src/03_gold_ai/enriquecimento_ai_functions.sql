@@ -1,9 +1,12 @@
 -- Databricks notebook source
 -- MAGIC %md
 -- MAGIC # Fase 3 — Camada Gold + Mosaic AI Functions
--- MAGIC Executa enriquecimento **estritamente incremental** usando `ai_classify`, `ai_extract`
--- MAGIC e `ai_query` (com Structured Outputs JSON e `failOnError => false`) apenas sobre
--- MAGIC registros novos, alterados ou com falha prévia de IA.
+-- MAGIC Executa enriquecimento **estritamente incremental** usando uma única chamada `ai_query`
+-- MAGIC (com Structured Outputs JSON e `failOnError => false`) no endpoint `:ai_endpoint` para
+-- MAGIC classificar `categoria_despesa`, extrair entidades (`fornecedor`, `servico`, `imposto`)
+-- MAGIC e auditar anomalias apenas sobre registros novos, alterados ou com falha prévia de IA.
+-- MAGIC Nota: substitui `ai_classify`/`ai_extract` devido à restrição de acesso aos modelos
+-- MAGIC gerenciados internos dessas funções no Databricks Free Edition.
 
 -- COMMAND ----------
 CREATE WIDGET TEXT catalog DEFAULT 'dev_auditoria_financeira';
@@ -58,7 +61,7 @@ WHERE g.tx_id IS NULL
 SELECT count(*) AS registros_para_processar_na_ia FROM vw_silver_delta_para_ia;
 
 -- COMMAND ----------
--- 3. Aplica ai_classify, ai_extract e ai_query (Structured Output + failOnError => false)
+-- 3. Aplica ai_query consolidado (classificação + extração + auditoria via Structured Output + failOnError => false)
 CREATE OR REPLACE TEMP VIEW vw_gold_ai_enriched AS
 WITH ai_raw AS (
     SELECT
@@ -71,27 +74,15 @@ WITH ai_raw AS (
         uf,
         dq_flags,
         record_hash,
-        ai_classify(
-            descricao_normalizada,
-            ARRAY(
-                'Infraestrutura Cloud',
-                'Software/SaaS',
-                'Servicos Contabeis',
-                'Impostos/Taxas',
-                'Logistica',
-                'Outros'
-            )
-        ) AS categoria_despesa,
-        ai_extract(
-            descricao_normalizada,
-            ARRAY('fornecedor', 'servico', 'imposto')
-        ) AS entidades_extraidas,
         ai_query(
             :ai_endpoint,
             concat(
-                'Você é um auditor fiscal/financeiro sênior. Avalie a transação abaixo quanto a possíveis anomalias ',
-                '(ex.: ausência de NF, recibo avulso de alto valor, valor negativo ou outlier, duplicidade suspeita, ',
+                'Você é um auditor fiscal/financeiro sênior. Classifique a despesa, extraia entidades e avalie a transação abaixo ',
+                'quanto a possíveis anomalias (ex.: ausência de NF, recibo avulso de alto valor, valor negativo ou outlier, duplicidade suspeita, ',
                 'CNPJ inválido ou descrição incoerente). Responda estritamente no JSON solicitado.\n',
+                'Para "categoria_despesa", escolha exatamente uma entre: Infraestrutura Cloud, Software/SaaS, Servicos Contabeis, Impostos/Taxas, Logistica, Outros.\n',
+                'Para "fornecedor", "servico" e "imposto", extraia da descrição ou retorne string vazia "" se não identificável.\n',
+                'Para "justificativa", seja conciso e escreva em português.\n',
                 'Descrição: ', descricao_normalizada, '\n',
                 'Valor (BRL): ', cast(valor_liquido AS STRING), '\n',
                 'Tipo Documento: ', tipo_doc, '\n',
@@ -105,16 +96,38 @@ WITH ai_raw AS (
                     "schema": {
                         "type": "object",
                         "properties": {
+                            "categoria_despesa": {
+                                "type": "string",
+                                "enum": [
+                                    "Infraestrutura Cloud",
+                                    "Software/SaaS",
+                                    "Servicos Contabeis",
+                                    "Impostos/Taxas",
+                                    "Logistica",
+                                    "Outros"
+                                ]
+                            },
+                            "fornecedor": { "type": "string" },
+                            "servico": { "type": "string" },
+                            "imposto": { "type": "string" },
                             "flag_anomalia": { "type": "boolean" },
                             "nivel_risco": { "type": "string", "enum": ["BAIXO", "MEDIO", "ALTO"] },
                             "justificativa": { "type": "string" }
                         },
-                        "required": ["flag_anomalia", "nivel_risco", "justificativa"],
+                        "required": [
+                            "categoria_despesa",
+                            "fornecedor",
+                            "servico",
+                            "imposto",
+                            "flag_anomalia",
+                            "nivel_risco",
+                            "justificativa"
+                        ],
                         "additionalProperties": false
                     }
                 }
             }',
-            modelParameters => named_struct('temperature', 0.0, 'max_tokens', 250),
+            modelParameters => named_struct('temperature', 0.0, 'max_tokens', 400),
             failOnError => false
         ) AS ai_audit_resp
     FROM vw_silver_delta_para_ia
@@ -130,11 +143,9 @@ parsed AS (
         uf,
         dq_flags,
         record_hash,
-        categoria_despesa,
-        entidades_extraidas,
         from_json(
             ai_audit_resp.result,
-            'STRUCT<flag_anomalia: BOOLEAN, nivel_risco: STRING, justificativa: STRING>'
+            'STRUCT<categoria_despesa: STRING, fornecedor: STRING, servico: STRING, imposto: STRING, flag_anomalia: BOOLEAN, nivel_risco: STRING, justificativa: STRING>'
         ) AS audit_json,
         ai_audit_resp.errorMessage AS ai_error_message
     FROM ai_raw
@@ -149,8 +160,12 @@ SELECT
     uf,
     dq_flags,
     record_hash,
-    categoria_despesa,
-    entidades_extraidas,
+    audit_json.categoria_despesa AS categoria_despesa,
+    named_struct(
+        'fornecedor', nullif(trim(audit_json.fornecedor), ''),
+        'servico', nullif(trim(audit_json.servico), ''),
+        'imposto', nullif(trim(audit_json.imposto), '')
+    ) AS entidades_extraidas,
     audit_json.flag_anomalia AS flag_anomalia,
     audit_json.nivel_risco AS nivel_risco,
     left(audit_json.justificativa, 300) AS justificativa_ia,
